@@ -37,7 +37,7 @@ BUNDLE = ARTIFACTS / "acpolyp-v1"
 MAX_BYTES = 12 * 1024 * 1024
 
 app = FastAPI(
-    title="ACPolyp", version="1.0.0", docs_url="/api/docs", openapi_url="/api/openapi.json"
+    title="ACPolyp", version="1.0.1", docs_url="/api/docs", openapi_url="/api/openapi.json"
 )
 _predictor: Predictor | None = None
 

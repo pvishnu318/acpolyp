@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "acpolyp"
-version = "1.0.0"
+version = "1.0.1"
 description = "Active-contour-guided feature extraction for automated polyp classification on Kvasir"
 readme = "README.md"
 requires-python = ">=3.10"
