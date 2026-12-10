@@ -20,6 +20,9 @@ identifiers:
     value: 10.5281/zenodo.23906295
     description: "Concept DOI, resolves to the latest version"
   - type: doi
+    value: 10.5281/zenodo.25060970
+    description: "Version DOI of v1.0.1"
+  - type: doi
     value: 10.5281/zenodo.23906296
     description: "Version DOI of v1.0.0"
 repository-code: "https://github.com/pvishnu318/acpolyp"

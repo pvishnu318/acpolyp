@@ -46,6 +46,7 @@ The local branch is currently called `master`; renaming to `main` matches the de
 
 1. Sign in to https://zenodo.org with GitHub and switch the repository on under Account, GitHub.
 2. On GitHub, open Releases, Draft a new release, choose the existing tag `v1.0.0` and publish it (a bare tag does not trigger Zenodo). Zenodo archives it and reads `.zenodo.json` / `CITATION.cff`.
+3. Done for v1.0.0 (2026-11-03, DOI 10.5281/zenodo.23906296) and v1.0.1 (2026-12-10, DOI 10.5281/zenodo.25060970, after the verified fresh-clone reproduction). The concept DOI 10.5281/zenodo.23906295 always resolves to the latest version.
 3. Copy the DOI badge into the top of `README.md` and the DOI into `CITATION.cff`, commit, push.
 
 ## 5. Hugging Face (weights and model card) (done: https://huggingface.co/VishnuRuthlessCoder/acpolyp-v1, gated with manual approval)
