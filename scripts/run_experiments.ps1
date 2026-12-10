@@ -52,7 +52,8 @@ Step "13/14 bundle, interpretability, robustness" {
 Step "14/14 paper assets + PDFs"          {
     & $py -I scripts\make_paper_assets.py; if ($LASTEXITCODE -ne 0) { return }
     Push-Location paper; pdflatex -interaction=nonstopmode main.tex; bibtex main; pdflatex -interaction=nonstopmode main.tex; pdflatex -interaction=nonstopmode main.tex; Pop-Location
-    $env:TEXINPUTS = "..\paper;"; $env:BIBINPUTS = "..\paper;"
+    # "." first: otherwise MiKTeX finds paper\main.tex before report\main.tex and builds the paper as report.pdf
+    $env:TEXINPUTS = ".;..\paper;"; $env:BIBINPUTS = ".;..\paper;"
     Push-Location report; pdflatex -jobname=report -interaction=nonstopmode main.tex; bibtex report; pdflatex -jobname=report -interaction=nonstopmode main.tex; pdflatex -jobname=report -interaction=nonstopmode main.tex; Pop-Location
 }
 Write-Host "`nDone ($(Get-Date -Format s)). Results: outputs\results, figures: outputs\figures, paper: paper\main.pdf" -ForegroundColor Green
