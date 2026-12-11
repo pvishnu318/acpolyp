@@ -48,7 +48,7 @@ the sorted ID lists) are stored in `curation_report.json`.
 * Mean luma is approximately normal (Shapiro–Wilk p = 0.16, skew 0.01); Laplacian variance is right-skewed
   (skew 1.36, p ≈ 5·10⁻¹⁹) and is analysed on a log scale; FOV fraction is not normal (KS p ≈ 10⁻²⁴⁹).
 * Class balance is perfect (max/min = 1.007) for the 8-class task; for polyp-vs-rest it is 1 : 7.0 (993 vs 6,976).
-* The 98 contour-derived features are heavily collinear: median VIF 220, 79 features with VIF > 10, 25 pairs with
+* The 98 non-constant contour-derived features (of 105) are heavily collinear: median VIF 220, 79 features with VIF > 10, 25 pairs with
   |Spearman ρ| > 0.9. Consequence: tree models and L2-regularised linear models are used; coefficients are never
   interpreted individually, SHAP is used instead.
 * Most informative contour features by mutual information with the class: `in_b_mean`, `out_b_mean`, `out_S_mean`

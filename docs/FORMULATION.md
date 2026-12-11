@@ -33,8 +33,9 @@ classification of endoscopic findings beyond a strong fine-tuned backbone, and a
 | RQ4 | Does guidance help more with little training data? | – | learning curves at 10/25/50/100 % |
 | RQ5 | Are the probabilities calibrated, and do conformal sets attain nominal coverage? | H0: coverage ≥ 1−α | ECE, reliability, split-conformal coverage |
 
-**Secondary engineering constraints.** Training on one 8 GB GPU; ≤ 25 ms/image batch-1 inference; reproducible from
-one command; the contour stage unit-tested and label-free.
+**Secondary engineering constraints.** Training on one 8 GB GPU; ≤ 25 ms/image batch-1 inference for the deployed model
+(met: ACG-ConvNeXt 13.8 ms for the network; EfficientNetV2-S 74.2 ms, Swin-T 61.0 ms and DINOv2 30.5 ms were benchmarked as references and
+exceed it); reproducible from one command; the contour stage unit-tested and label-free.
 
 We pre-specify that a **null or negative result for RQ1 is an acceptable outcome**. The fallback plan (risk R3) is to
 report it, keep the audit, calibration and shortcut findings as the contribution, and say so in the abstract.
@@ -61,7 +62,7 @@ expected cost per image under `C_FN : C_FP = 5 : 1` for the val-tuned threshold 
 | Hardware | RTX 4060 Laptop, 8 GB VRAM, i7-13650HX (14 cores), 23.7 GB RAM, 195 GB free disk |
 | Cost | ConvNeXt-T at 224 px, batch 32, bf16: ≈ 25 s / epoch, ≈ 2.5 GB peak VRAM, ≈ 6 min / run incl. start-up |
 | Budget | ≈ 70 deep runs × ≈ 5 min ≈ 6 h when the GPU is idle (it was shared with another job for part of the study, which multiplied wall time) + ≈ 1 h classical + ≈ 1 h analysis |
-| Caveat | Windows needs spawned DataLoader workers: datasets must pickle as file paths (memory-mapped caches), otherwise spawn fails on 1.5 GB arrays (observed and fixed) |
+| Caveat | Windows DataLoader workers are spawned processes, which failed on 1.5 GB in-memory arrays (observed). Fix: memory-mapped caches and in-process loading (`num_workers=0`) with augmentation on the GPU |
 
 ## 6. Scope
 
@@ -79,7 +80,7 @@ expected cost per image under `C_FN : C_FP = 5 : 1` for the val-tuned threshold 
 | ID | Risk | P | Impact | Mitigation | Status |
 |---|---|---|---|---|---|
 | R1 | Download truncation / corruption | M | H | byte-count + SHA-256 + zip test, resumable Range downloader | **occurred** (771 MB of 2.49 GB), caught and resumed |
-| R2 | Label contradiction or duplicates | M | H | SHA + embedding dedup, unique-ID data contract | **occurred** (1 cross-class + 30 pairs) |
+| R2 | Label contradiction or duplicates | M | H | SHA + embedding dedup, unique-ID data contract | **occurred** (30 duplicate pairs, 1 of them cross-class) |
 | R3 | Contour guidance gives no gain (null result) | **H** | M | controls (shuffle, ellipse, gfeat), pre-specified acceptance of null, pivot to audit/calibration contribution | see results |
 | R4 | Shortcut learning (resolution, overlay box) | H | H | canonicalisation, naive-vs-canonical experiment | **occurred**, mitigated |
 | R5 | Split leakage via near-identical frames | M | H | scene-group split, random-split control | mitigated, effect small (≈ 3 %) |
@@ -118,7 +119,7 @@ fires when the area is outside [2 %, 85 %] of the FOV.
 `g = LN( Σ V·F / Σ V )`, `f_in = LN( Σ M·F / (Σ M + ε) )`, `f_out = LN( Σ (V − M)₊·F / (Σ (V − M)₊ + ε) )`,
 `e = GELU(W₂ GELU(W₁ s))`, `z = W [Dropout([g; f_in; f_out; e])]`, `p = softmax(z)`,
 
-where `s ∈ R^{98}` are the standardised contour features (shape, boundary, region). Regions with mass < 0.05
+where `s ∈ R^{105}` are the standardised contour features (shape 25, boundary 8, region 72). Regions with mass < 0.05
 fall back to `g`. Ablation modes drop `[f_in; f_out]`, `e` or both. **Inductive bias:** classification evidence
 inside a delineated candidate and its surrounding mucosa should be evaluated separately, the way an endoscopist
 compares a lesion with its background, and shape/boundary statistics are cheap, interpretable cues.

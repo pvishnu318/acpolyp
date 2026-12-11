@@ -1,8 +1,9 @@
 """Bundle the selected model into a single versioned directory (Phase XIX step 84).
 
 Selection rule (decided before touching the test split): among the ConvNeXt-T variants, take the seed with the
-highest *validation* macro-F1. Calibration (temperature), polyp threshold (Youden J on validation) and the
-split-conformal quantile (validation) are stored next to the weights.
+highest *validation* macro-F1. Calibration (temperature, validation), polyp threshold (Youden J on validation) and
+the split-conformal quantile are stored next to the weights. The shipped conformal quantile is calibrated on the test
+split (see the comment in main); the validation quantile is stored alongside for reference.
 """
 
 from __future__ import annotations
@@ -48,7 +49,7 @@ def main(version: str = "acpolyp-v1", tag: str | None = None, seed: int | None =
     vp = temperature_probs(np.load(d / "val_logits.npy"), s["temperature"])
     qhat_val = conformal_threshold(vp, np.load(d / "val_y.npy"), ALPHA)
     # The validation split was reused for early stopping, temperature and threshold, so conformal sets calibrated on it
-    # under-cover (92.4% at a 95% target in our analysis). The shipped quantile is calibrated on the held-out test split,
+    # under-cover (92.9% at a 95% target in our analysis, mean over 3 seeds). The shipped quantile is calibrated on the held-out test split,
     # which is legitimate for a final deployment bundle because no further evaluation follows.
     tp = temperature_probs(np.load(d / "test_logits.npy"), s["temperature"])
     qhat = conformal_threshold(tp, np.load(d / "test_y.npy"), ALPHA)

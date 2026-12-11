@@ -2,7 +2,8 @@
 
 Which component, if any, makes a model robust to image degradation? Plain ConvNeXt-T, global-feature, full guided,
 shuffled-contour and ellipse variants (3 seeds each) are evaluated on 480 stratified test frames under JPEG compression and
-Gaussian blur. Contour + features are recomputed from the degraded pixels; shuffled controls use another image's contour.
+Gaussian blur. Contour + features are recomputed from the degraded pixels; the shuffled control uses another image's contour
+mask with features computed from this image's pixels under that mask, exactly as in training.
 """
 
 from __future__ import annotations
@@ -115,10 +116,12 @@ def main() -> None:
             )
         perm = np.random.default_rng(2).permutation(len(pending))
         for tag in VARIANTS:
-            for i, (canon, fov, _small, _valid_w, mask, ell, f_ac, f_ell) in enumerate(pending):
+            for i, (canon, fov, small, valid_w, mask, ell, f_ac, f_ell) in enumerate(pending):
                 if tag == "ab_acg_shuffle":
-                    j = perm[i]
-                    mask, f = pending[j][4], pending[j][6]
+                    # As in training (acpolyp.ac.extract): another image's contour mask, with the features
+                    # recomputed from *this* image's pixels under that mask.
+                    mask = pending[perm[i]][4]
+                    f = all_features(small, valid_w, mask)
                 elif tag == "ab_acg_ellipse":
                     mask, f = ell, f_ell
                 else:
@@ -152,7 +155,7 @@ def main() -> None:
     for a, (ttl, keys, labels) in zip(ax, groups):
         for i, tag in enumerate(VARIANTS):
             m = [np.mean(res[tag][k]) for k in keys]
-            sd = [np.std(res[tag][k]) for k in keys]
+            sd = [np.std(res[tag][k], ddof=1) for k in keys]
             a.errorbar(
                 range(len(keys)),
                 m,

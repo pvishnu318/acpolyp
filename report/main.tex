@@ -8,6 +8,8 @@
 \usepackage{etoolbox}
 % the paper's full-width tables must fit a single report column
 \AtBeginEnvironment{table*}{\scriptsize\setlength{\tabcolsep}{1.4pt}}
+% let lines stretch rather than run long code names into the margin
+\setlength{\emergencystretch}{3em}
 \input{numbers}
 \graphicspath{{figures/}{../outputs/figures/}}
 \setlist{itemsep=2pt,topsep=3pt}
@@ -51,7 +53,7 @@ Commercial use of Kvasir-trained models requires written permission from the dat
 \input{chapters/formulation}
 \input{chapters/data_audit}
 
-\chapter{The Study: Related Work, Method, Experiments and Results}
+\chapter{The Study: Related Work, Method, Experiments and Results}\label{ch:results}
 \input{sections/related}
 \input{sections/method}
 \input{sections/setup}

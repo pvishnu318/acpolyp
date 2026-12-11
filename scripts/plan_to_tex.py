@@ -35,7 +35,10 @@ def esc(s: str) -> str:
     out = []
     for i, part in enumerate(re.split(r"`([^`]*)`", s)):
         if i % 2:  # inside backticks
-            out.append(r"\texttt{" + re.sub(r"([_#&%$])", r"\\\1", part) + "}")
+            code = re.sub(r"([_#&%$])", r"\\\1", part)
+            # allow line breaks inside long identifiers and paths so narrow table cells do not overflow
+            code = code.replace(r"\_", r"\_\allowbreak{}").replace("/", r"/\allowbreak{}")
+            out.append(r"\texttt{" + code + "}")
         else:
             out.append(re.sub(r"([&%$#_])", r"\\\1", part))
     res = "".join(out)

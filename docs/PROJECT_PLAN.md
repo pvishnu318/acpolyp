@@ -108,9 +108,9 @@ Paths are relative to the repository root.
 | 71 | Locked test evaluation | ✅ | test touched once per frozen run; secondary dataset optional ➖ (HyperKvasir overlaps) |
 | 72 | Multi-seed | ✅ | deep N=3, classical N=5, mean ± SD |
 | 73 | Significance | ✅ | paired bootstrap (2,000), McNemar, DeLong, Holm, Cohen's d, seed-level tests |
-| 74 | Ablations | ✅ | 7 variants + 3 controls |
+| 74 | Ablations | ✅ | 7 ConvNeXt-T runs: plain, + global features, + contour pooling, + contour features, full ACG, and the shuffled-contour and central-ellipse controls |
 | 75 | Sensitivity, scaling, Pareto | ✅ | learning curves, LR sweep, accuracy–latency |
-| 76 | OOD / perturbation | ✅ | JPEG compression and Gaussian blur on 480 stratified frames, 3 seeds x 5 variants incl. controls (`scripts/robustness2.py`); single-seed noise/blur/brightness/JPEG screen (`scripts/robustness.py`, helper) |
+| 76 | OOD / perturbation | ✅ | JPEG compression and Gaussian blur on 480 stratified frames, 3 seeds x 5 variants incl. controls (`scripts/robustness2.py`); `scripts/robustness.py` provides the shared perturbation helper (its own single-seed screen is not part of the reported results) |
 | 77 | Profiling | ✅ | latency (warm-up + sync), VRAM, train time, checkpoint size |
 
 ## Phase XVIII: Interpretability and errors
@@ -125,4 +125,4 @@ Paths are relative to the repository root.
 | 84 | Bundle + local UI | ✅ | `outputs/artifacts/acpolyp-v1/` (weights, scaler, calibration, model card, hashes); FastAPI + custom single-page UI (instead of Gradio) |
 
 ## Phase XX: Documentation and archival
-| 85 | README, figures/tables script, manuscript, slides, clean-room check | ✅ ⚠️ | `README.md`; `scripts/make_figures.py` (runs EDA, contour, analysis, export, paper-asset scripts: 300-dpi vector PDFs, `booktabs` tables with bold-best and ± SD); `paper/main.tex` (IEEEtran, 7 pp.); `report/report.pdf` (34 pp.); `slides/ACPolyp.pptx` (13 slides); clean-room clone + install + 48 tests run locally (the 8 h pipeline was not re-run from scratch). **Publishing to GitHub/Zenodo/Hugging Face is left to the owner** (needs their accounts) |
+| 85 | README, figures/tables script, manuscript, slides, clean-room check | ✅ | `README.md`; `scripts/make_figures.py` (runs EDA, contour, analysis, export, paper-asset scripts: 300-dpi vector PDFs, `booktabs` tables with bold-best and ± SD); `paper/main.tex` (IEEEtran, 8 pp.); `report/report.pdf` (36 pp.); `slides/ACPolyp.pptx` (13 slides, built by `slides/build_deck.py`); full fresh-clone reproduction of the whole pipeline with one command (about 7 h, `docs/REPRODUCTION.md`); published on GitHub (tag v1.0.1), Zenodo (DOI 10.5281/zenodo.25060970) and Hugging Face (gated weights) |

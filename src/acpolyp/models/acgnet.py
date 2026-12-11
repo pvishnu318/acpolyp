@@ -13,6 +13,7 @@ Ablation modes (`mode`):
   none        z = Linear(Dropout(g))
   ac_pool     [g, f_in, f_out]
   ac_feat     [g, e]
+  gfeat       [g, e]  with s = the 31 global (non-contour) hand-crafted features
   acg         [g, f_in, f_out, e]                  (full model)
 Control masks (shuffle / ellipse) are selected at the data level, not here.
 Regions with (almost) no mass fall back to g, so the head is defined for every input.

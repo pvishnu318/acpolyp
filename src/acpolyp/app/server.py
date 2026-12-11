@@ -3,11 +3,11 @@
     python -m acpolyp.app.server            # http://127.0.0.1:8000
 
 Endpoints
-  GET  /api/health          model/bundle status and hardware
+  GET  /api/health          model/bundle status, app version and hardware
   POST /api/predict         multipart image -> calibrated prediction, conformal set, contour + Grad-CAM overlays
   GET  /api/results         aggregated study results (written by scripts/export_results.py)
-  GET  /api/samples         list of local sample images (only if the dataset exists on this machine)
-  GET  /api/sample/{name}   one local sample image (never shipped with the repository)
+  GET  /api/samples         list of local test-split sample images (only if the dataset exists on this machine)
+  GET  /api/sample/{cls}/{name}  one local sample image (never shipped with the repository)
 
 Research prototype. Not a medical device; not for clinical use.
 """
@@ -30,7 +30,7 @@ from PIL import Image
 
 from ..data.contracts import CLASSES
 from ..inference import Predictor
-from ..paths import ARTIFACTS, KVASIR_RAW, RESULTS
+from ..paths import ARTIFACTS, KVASIR_RAW, PROCESSED, RESULTS
 
 STATIC = Path(__file__).parent / "static"
 BUNDLE = ARTIFACTS / "acpolyp-v1"
@@ -81,6 +81,7 @@ def health() -> dict:
     return {
         "status": "ok" if ok else "no-model",
         "bundle": BUNDLE.name,
+        "version": app.version,
         "cuda": torch.cuda.is_available(),
         "classes": CLASSES,
         "research_use_only": True,
@@ -133,6 +134,18 @@ def results() -> JSONResponse:
     return JSONResponse(json.loads(f.read_text(encoding="utf-8")))
 
 
+def _test_split_names() -> set[str]:
+    """'class/file.jpg' names of the held-out test split (empty if the split table is not on this machine)."""
+    f = PROCESSED / "metadata_clean.parquet"
+    if not f.exists():
+        return set()
+    import pandas as pd
+
+    m = pd.read_parquet(f, columns=["path", "split"])
+    paths = m.loc[m.split == "test", "path"].str.replace("\\", "/", regex=False)
+    return {"/".join(p.split("/")[-2:]) for p in paths}
+
+
 @app.get("/api/samples")
 def samples() -> dict:
     root = KVASIR_RAW / "kvasir-dataset-v2"
@@ -140,8 +153,11 @@ def samples() -> dict:
         return {"available": False, "samples": []}
     rng = np.random.default_rng(7)
     out = []
+    test = _test_split_names()
     for c in CLASSES:
         files = sorted((root / c).glob("*.jpg"))
+        if test:  # demo only on held-out test frames, never on images the model was trained on
+            files = [f for f in files if f"{c}/{f.name}" in test]
         for i in rng.choice(len(files), 2, replace=False):
             out.append({"name": f"{c}/{files[i].name}", "class": c})
     return {"available": True, "samples": out}

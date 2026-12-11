@@ -179,9 +179,8 @@ def run_trivial(meta: pd.DataFrame) -> dict[str, dict]:
     p = rng.dirichlet(np.ones(K), size=te.sum())  # random guesser with random scores
     out["random"] = full_metrics(p, y[te])
     prior = np.bincount(y[tr], minlength=K) / tr.sum()
-    out["majority"] = full_metrics(
-        np.tile(prior, (te.sum(), 1)) + 1e-9 * rng.random((te.sum(), K)), y[te]
-    )
+    # constant scores: every test image gets the training prior (AUROC is exactly 0.5)
+    out["majority"] = full_metrics(np.tile(prior, (te.sum(), 1)), y[te])
     # Heuristic: nearest class centroid on mean Lab colour inside the FOV (no learning beyond 8 means).
     X, names = feature_set("global")
     cols = [names.index(f"g_{c}_mean") for c in ("L", "a", "b")]
@@ -207,6 +206,8 @@ def run_all(
         X, _ = feature_set(fs)
         t0 = time.time()
         best = tune(kind, X, y, tr, va, n_trials)
+        # logreg: seed-independent fit. svm_rbf: fitted once (seed 0) and reused for every seed to save time;
+        # its Platt-scaling CV does depend on the seed, so its zero SD is by construction (stated in the paper).
         deterministic = kind in ("logreg", "svm_rbf")
         for s in seeds:
             d = ensure(root / name / f"seed{s}")

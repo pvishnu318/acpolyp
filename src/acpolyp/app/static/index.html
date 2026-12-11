@@ -6,7 +6,7 @@
 <title>ACPolyp · Active-contour polyp classification</title>
 <meta name="description" content="Active-contour-guided feature extraction for automated polyp classification in endoscopy (Kvasir v2). Research prototype.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='%2316c3a5'/><path d='M8 18c2-8 14-10 16-2-4-3-9-3-16 2z' fill='%230b1620'/></svg>">
-<link rel="stylesheet" href="/static/app.css?v=3">
+<link rel="stylesheet" href="/static/app.css?v=4">
 </head>
 <body>
 <header class="nav">
@@ -62,10 +62,10 @@
   <p class="sub">Every stage is deterministic, unit-tested and shares code between training and this server.</p>
   <ol class="steps">
     <li><span>1</span><div><h3>Canonicalise</h3><p>Detect the endoscopic field of view, crop it, mask the ScopeGuide picture-in-picture box in <em>every</em> frame so the mask itself carries no label information.</p></div></li>
-    <li><span>2</span><div><h3>Delineate</h3><p>Morphological Chan&ndash;Vese on a Lab-PCA centre&ndash;surround salience map, then a morphological geodesic active contour snaps the boundary to edges. No labels involved.</p></div></li>
+    <li><span>2</span><div><h3>Delineate</h3><p>Morphological Chan&ndash;Vese, started from a central disc, on a centre&ndash;surround salience map of the HSV saturation channel (the setting chosen by tuning against expert masks; the optional geodesic edge-snapping stage was switched off). No labels involved.</p></div></li>
     <li><span>3</span><div><h3>Describe</h3><p>136 interpretable features: contour geometry, boundary contrast, inside/outside colour and texture (LBP, GLCM).</p></div></li>
     <li><span>4</span><div><h3>Guide</h3><p>A ConvNeXt backbone pools its feature map <em>inside</em> and <em>outside</em> the contour and fuses contour features before the classifier.</p></div></li>
-    <li><span>5</span><div><h3>Calibrate &amp; abstain</h3><p>Temperature scaling and split-conformal prediction sets give honest confidence and a coverage guarantee.</p></div></li>
+    <li><span>5</span><div><h3>Calibrate &amp; abstain</h3><p>Temperature scaling and split-conformal prediction sets give calibrated confidence; the sets target 95&nbsp;% coverage (reached on held-out data when calibrated on data not used for model selection).</p></div></li>
   </ol>
 </section>
 
@@ -92,6 +92,6 @@
 </main>
 
 <footer>© ACPolyp · code MIT · Kvasir &copy; Simula (research use only) · Pogorelov et al., MMSys 2017</footer>
-<script src="/static/app.js?v=3"></script>
+<script src="/static/app.js?v=4"></script>
 </body>
 </html>

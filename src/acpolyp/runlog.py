@@ -40,7 +40,8 @@ def environment_info() -> dict:
 
 
 class RunDir:
-    """A timestamped run directory with config snapshot and JSON/CSV metric sinks."""
+    """A run directory named after the run (start time recorded in meta.json) with config snapshot and
+    JSON/CSV metric sinks."""
 
     def __init__(self, name: str, cfg: dict | None = None, root: Path = RUNS):
         stamp = time.strftime("%Y%m%d-%H%M%S")

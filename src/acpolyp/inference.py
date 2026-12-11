@@ -1,6 +1,7 @@
 """Single-image inference with the bundled model (Phase XIX step 84).
 
-A bundle directory contains: model.safetensors, config.yaml, scaler.json, calibration.json.
+A bundle directory contains: model.safetensors, config.yaml, scaler.json, calibration.json, MODEL_CARD.md and a
+manifest.json with the SHA-256 of each file.
 The preprocessing path (canonicalise -> active contour -> features -> resize/normalise) reuses exactly the
 training-time functions, so train/serve skew is limited to JPEG decoding.
 """

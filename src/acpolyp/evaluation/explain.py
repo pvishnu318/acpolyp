@@ -1,4 +1,4 @@
-"""Grad-CAM, permutation importance and TreeSHAP helpers (Phase XVIII step 80)."""
+"""Grad-CAM, pointing-game and heat-map IoU helpers (Phase XVIII step 80); TreeSHAP lives in scripts/analyze.py."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ def _last_stage(model: torch.nn.Module) -> torch.nn.Module:
 
 
 def gradcam(model: torch.nn.Module, b: dict, device: str, target: int | None = None) -> np.ndarray:
-    """Grad-CAM (Selvaraju et al., 2017) on the last backbone stage for one preprocessed sample."""
+    """Grad-CAM (Selvaraju et al., IJCV 2020; ICCV 2017) on the last backbone stage for one preprocessed sample."""
     model.eval()
     store: dict[str, torch.Tensor] = {}
     layer = _last_stage(model)

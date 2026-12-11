@@ -44,7 +44,7 @@ def test_pipeline_runs_end_to_end_with_constant_model(tmp_path):
     logits, y = predict(model, loader, "cpu", amp=False)
     m = full_metrics(softmax(logits) + 1e-9 * np.random.default_rng(0).random(logits.shape), y)
     rd = RunDir("skeleton", root=tmp_path)
-    rd.log_row({"loss": float(loss), **{k: m[k] for k in ("acc", "macro_f1")}})
+    rd.log_row({"loss": float(loss.detach()), **{k: m[k] for k in ("acc", "macro_f1")}})
     assert (rd.path / "metrics.csv").exists() and (rd.path / "meta.json").exists()
     assert time.time() - t0 < 60, "walking skeleton must run in seconds"
     assert 0.05 < m["acc"] < 0.25  # constant prediction on 8 balanced classes sits at chance

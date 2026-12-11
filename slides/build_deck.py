@@ -31,6 +31,7 @@ A, E, Q, C = (
     load("ac_quality.json"),
     json.loads((ROOT / "data/processed/curation_report.json").read_text()),
 )
+N_AC = len(json.loads((ROOT / "outputs/artifacts/acpolyp-v1/scaler.json").read_text())["names"])
 prs = Presentation()
 prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
 blank = prs.slide_layouts[6]
@@ -155,7 +156,7 @@ s = slide("ACGNet and its controls")
 bullets(
     s,
     [
-        "Backbone feature map pooled inside / outside the contour, plus 98 contour features.",
+        f"Backbone feature map pooled inside / outside the contour, plus {N_AC} contour features through a small MLP.",
         "Controls that separate 'a mask' from 'this image's contour': shuffled-image contours, central ellipse, non-contour features.",
         "Same recipe for every variant: AdamW, cosine schedule, bf16, 10 epochs, 3 seeds.",
         "Paired bootstrap over test images, Holm correction, McNemar and DeLong on seed ensembles.",
@@ -218,8 +219,8 @@ if sc and "naive_vs_canonical" in A:
             f"Naive full frames (no crop, no artefact mask): macro-F1 {sc['sc_naive_frames']['macro_f1'][0]:.4f} vs canonical {sc['ab_none']['macro_f1'][0]:.4f} "
             f"(difference {nv['diff']:+.4f}, 95% CI {nv['ci'][0]:+.4f} to {nv['ci'][1]:+.4f}): the shortcuts bought no accuracy.",
             f"Random split: macro-F1 {sc['sc_random_split']['macro_f1'][0]:.4f} and polyp AUROC {sc['sc_random_split']['polyp_auroc'][0]:.4f} "
-            f"vs {sc['ab_none']['polyp_auroc'][0]:.4f} on the grouped split: leakage shows up most in the AUROC.",
-            "Shortcuts still matter for audits: resolution alone predicts upper-GI vs colon at 96.8%.",
+            f"vs {sc['ab_none']['macro_f1'][0]:.4f} and {sc['ab_none']['polyp_auroc'][0]:.4f} on the grouped split: random splits look better.",
+            f"Shortcuts still matter for audits: resolution alone predicts upper-GI vs colon at {pct(sp['native resolution only']['region_acc'])}.",
             "Remaining errors are within-region pairs (esophagitis vs z-line, dyed classes) where no shortcut helps.",
         ],
         w=12,

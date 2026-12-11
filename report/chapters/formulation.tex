@@ -12,7 +12,7 @@ a one-vs-rest task with a 1\,:\,7 imbalance and, as hard negatives, the other co
 
 \section{Objectives, research questions and hypotheses}
 \textbf{Primary objective:} quantify whether an unsupervised active-contour prior improves classification beyond a strong fine-tuned backbone, and attribute any effect to a mechanism.
-\textbf{Engineering constraints:} one 8\,GB GPU, batch-1 latency below 25\,ms, one-command reproducibility, a label-free and unit-tested contour stage.
+\textbf{Engineering constraints:} one 8\,GB GPU, batch-1 latency below 25\,ms for the deployed model (met: ACG-ConvNeXt 13.8\,ms, network only; EfficientNetV2-S, Swin-T and DINOv2 were benchmarked as references and exceed it), one-command reproducibility, a label-free and unit-tested contour stage.
 \begin{description}
 \item[RQ1] Does contour guidance change macro-F1 over plain ConvNeXt-T? $H_0:\Delta=0$ vs $H_1:\Delta\neq0$ (paired bootstrap, McNemar, DeLong, Holm).
 \item[RQ2] Is any gain due to the image-specific contour, to extra hand-crafted features, or to any mask? $H_0$: shuffled-contour and ellipse controls equal the full model.

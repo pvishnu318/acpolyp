@@ -20,7 +20,7 @@
 * The contour is a weak localiser: Dice 0.406 (95 % CI 0.373–0.440) vs 0.375 for a trivial central ellipse.
 * Kvasir v2 audit: 31 duplicates (one file filed under two classes), 117 test errors of which 53% involve suspect labels,
   resolution alone predicts upper-GI vs colon at 96.8% (majority 62.4%) — yet a naive-frame model scores the same as the canonical one
-  (0.9248 vs 0.9233), while a random split inflates polyp AUROC to 0.9994.
+  (0.9248 vs 0.9233), while a random split (different test images) raises polyp AUROC to 0.9994.
 * Calibration: ECE 0.046 → 0.033. Validation-calibrated conformal sets cover only 92.9% at a 95 % target (validation was reused for model selection);
   group-aware calibration gives 95.2%.
 
@@ -65,7 +65,7 @@ Use `python -I` and run from the repository root when touching downloaded data (
 | Path | Content |
 |---|---|
 | `src/acpolyp/data` | verified download, ingestion, artefact-aware canonicalisation, de-duplication, scene-grouped splits, GPU augmentation |
-| `src/acpolyp/ac` | morphological Chan–Vese + geodesic active contour, 136 features, tuning against Kvasir-SEG |
+| `src/acpolyp/ac` | morphological Chan–Vese active contour (optional geodesic stage, off after tuning), 136 features, tuning against Kvasir-SEG |
 | `src/acpolyp/models` | ACGNet (+ ablation modes), backbone factory, frozen embeddings |
 | `src/acpolyp/training` | engine, metrics, calibration, conformal, classical baselines |
 | `src/acpolyp/evaluation` | paired statistics, aggregation, Grad-CAM, figure style |
@@ -80,9 +80,10 @@ Use `python -I` and run from the repository root when touching downloaded data (
 ## Method in one paragraph
 
 Frames are cropped to the endoscopic field of view and a canonical rectangle covering the ScopeGuide box is masked in *every* frame
-(resolution and box otherwise leak the class). A label-free two-stage morphological active contour (Chan–Vese, optional geodesic refinement)
-delineates a lesion candidate on a centre–surround Lab-PCA salience map; its hyper-parameters are tuned against Kvasir-SEG masks of
-training-matched frames only. ACGNet pools backbone features inside/outside the contour and fuses 98 contour features. Controls (shuffled-image contours,
+(resolution and box otherwise leak the class). A label-free morphological Chan–Vese active contour, started from a central disc,
+delineates a lesion candidate on a centre–surround salience map of the HSV saturation channel; its hyper-parameters (channel, scales,
+iterations, an optional geodesic stage that the search switched off) are tuned against Kvasir-SEG masks of training-matched frames only.
+ACGNet pools backbone features inside/outside the contour and fuses 105 contour features (plus 31 global ones = 136). Controls (shuffled-image contours,
 a central ellipse, non-contour features) separate "a mask" from "this image's contour". Temperature scaling, a validation-tuned polyp threshold and
 split-conformal sets provide calibrated uncertainty.
 

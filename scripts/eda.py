@@ -211,10 +211,10 @@ def main() -> None:
         return {
             "name": name,
             "f1": float(np.mean(res)),
-            "sd": float(np.std(res)),
+            "sd": float(np.std(res, ddof=1)),
             "features": cols,
             "region_acc": float(np.mean(reg)),
-            "region_sd": float(np.std(reg)),
+            "region_sd": float(np.std(reg, ddof=1)),
         }
 
     meta["aspect"] = meta["width"] / meta["height"]
@@ -271,6 +271,7 @@ def main() -> None:
         fontsize=10,
         fontweight="bold",
     )
+    fig.tight_layout(rect=(0, 0, 1, 0.95))  # keep the suptitle clear of the panel titles
     fs.save(fig, "eda_shortcut_probe")
 
     (RESULTS / "eda.json").write_text(json.dumps(out, indent=2, default=float), encoding="utf-8")

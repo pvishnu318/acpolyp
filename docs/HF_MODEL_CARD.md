@@ -26,7 +26,7 @@ The Kvasir images are not included.
 ## What it is
 
 ConvNeXt-T (27.9 M parameters, ImageNet-22k to 1k pretrained, Apache-2.0) with the ACGNet head: backbone
-features pooled inside and outside an unsupervised active-contour mask, fused with 98 contour features,
+features pooled inside and outside an unsupervised active-contour mask, fused with 105 contour features,
 8 Kvasir classes. Temperature scaling and a split-conformal quantile are stored in `calibration.json`.
 
 ## Honest results

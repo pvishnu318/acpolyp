@@ -1,6 +1,6 @@
 # Publishing checklist (Phase XX, step 85)
 
-Nothing here has been run for you: GitHub, Zenodo and Hugging Face need your accounts. Do the steps in order.
+These steps need the owners' GitHub, Zenodo and Hugging Face accounts. Status: steps 1 to 5 are done (see each heading); repeat 2 to 5 for a new release.
 
 ## 0. What may and may not be published
 
@@ -40,14 +40,14 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-The local branch is currently called `master`; renaming to `main` matches the default.
+The branch is `main`.
 
 ## 4. Zenodo (DOI for the code)
 
 1. Sign in to https://zenodo.org with GitHub and switch the repository on under Account, GitHub.
 2. On GitHub, open Releases, Draft a new release, choose the existing tag `v1.0.0` and publish it (a bare tag does not trigger Zenodo). Zenodo archives it and reads `.zenodo.json` / `CITATION.cff`.
 3. Done for v1.0.0 (2026-11-03, DOI 10.5281/zenodo.23906296) and v1.0.1 (2026-12-10, DOI 10.5281/zenodo.25060970, after the verified fresh-clone reproduction). The concept DOI 10.5281/zenodo.23906295 always resolves to the latest version.
-3. Copy the DOI badge into the top of `README.md` and the DOI into `CITATION.cff`, commit, push.
+4. Copy the DOI badge into the top of `README.md` and the DOI into `CITATION.cff`, commit, push.
 
 ## 5. Hugging Face (weights and model card) (done: https://huggingface.co/VishnuRuthlessCoder/acpolyp-v1, gated with manual approval)
 
@@ -68,6 +68,6 @@ must accept the research-only terms before downloading. Newer `huggingface_hub` 
 
 * Put the three links (GitHub, Zenodo DOI, Hugging Face) into the README header.
 * Verify from a clean machine: `git clone`, create a venv, `pip install -r requirements.txt`, `pytest`.
-  The 8-hour training pipeline has not been re-run from scratch; say so if you claim full reproduction.
+  The full pipeline was re-run from a fresh clone for v1.0.1 (about 7 h; `docs/REPRODUCTION.md`): 261 of 279 paper numbers bit-identical, the rest within 0.01.
 * Do not describe the project as a clinical tool, a state-of-the-art result or a working improvement from contour
   guidance. The supported claims are the audit, the null result, calibration and the conformal analysis.

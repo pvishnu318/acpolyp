@@ -51,7 +51,7 @@ def main() -> None:
 * The contour is a weak localiser: Dice {Q["tuned"]["mean"]:.3f} (95 % CI {Q["tuned"]["ci_low"]:.3f}–{Q["tuned"]["ci_high"]:.3f}) vs {Q["ellipse"]["mean"]:.3f} for a trivial central ellipse.
 * Kvasir v2 audit: 31 duplicates (one file filed under two classes), {A["errors"]["n_errors"]} test errors of which {er["frac_errors_label_issue_flagged"]:.0%} involve suspect labels,
   resolution alone predicts upper-GI vs colon at {sp["native resolution only"]["region_acc"]:.1%} (majority {sp["chance"]["region_acc"]:.1%}) — yet a naive-frame model scores the same as the canonical one
-  ({sc["sc_naive_frames"]["macro_f1"][0]:.4f} vs {sc["ab_none"]["macro_f1"][0]:.4f}), while a random split inflates polyp AUROC to {sc["sc_random_split"]["polyp_auroc"][0]:.4f}.
+  ({sc["sc_naive_frames"]["macro_f1"][0]:.4f} vs {sc["ab_none"]["macro_f1"][0]:.4f}), while a random split (different test images) raises polyp AUROC to {sc["sc_random_split"]["polyp_auroc"][0]:.4f}.
 * Calibration: ECE {cc["ece_raw"][0]:.3f} → {cc["ece_cal"][0]:.3f}. Validation-calibrated conformal sets cover only {cc["coverage"][0]:.1%} at a 95 % target (validation was reused for model selection);
   group-aware calibration gives {ct["coverage"][0]:.1%}.
 

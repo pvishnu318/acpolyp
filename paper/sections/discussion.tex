@@ -1,16 +1,16 @@
 \section{Discussion}
 \paragraph{Why did the contour not help?}
 Three observations point the same way. (i) The contour is a weak localiser (Dice \acDice{}, over-segmenting \acOverSeg{}$\times$), so the spatial prior it provides is only slightly better than a central ellipse.
-(ii) A fine-tuned ConvNeXt, Swin or DINOv2 backbone already localises the evidence it needs; the Grad-CAM peaks of the plain and guided models fall inside the expert polyp mask equally often (Section~V-H).
+(ii) A fine-tuned ConvNeXt, Swin or DINOv2 backbone already localises the evidence it needs; the Grad-CAM peaks of the plain and guided models fall inside the expert polyp mask about equally often (Section~\ref{sec:rq4}).
 (iii) The residual error is dominated by label ambiguity rather than by missing localisation: \errPairs{} of errors lie in two confusable pairs and \errFlagged{} involve flagged labels, so there is little headroom for any prior.
 The small positive differences we see ($\le0.6$ points) track \emph{extra hand-crafted inputs}, whether or not they involve a contour, and the shuffled and ellipse controls reproduce them.
 In the classical setting the same pattern holds: contour features beat global features (\lgbGF{} to \lgbGACF{}), but a central ellipse does better still (\lgbGEllF{}).
 
 \paragraph{What the study does establish.}
 (1) Kvasir v2 contains duplicates, a label contradiction, strong acquisition shortcuts and substantial label ambiguity, all quantified here.
-(2) Under one audited protocol, modern fine-tuned backbones reach macro-F1 of 0.92--0.93 (ensemble \ensF{}); published Kvasir accuracies are not directly comparable because class subsets, splits and preprocessing differ and we could not verify those protocols, so we make no claim about ranking against them. Our own control shows a random split changes macro-F1 by about one point (\randsplitF{} against \plainF{}, different test images) and the polyp AUROC far more.
+(2) Under one audited protocol, modern fine-tuned backbones reach macro-F1 of 0.92--0.93 (ensemble \ensF{}); published Kvasir accuracies are not directly comparable because class subsets, splits and preprocessing differ and we could not verify those protocols, so we make no claim about ranking against them. Our own control shows a random split raises macro-F1 by about one point (\randsplitF{} against \plainF{}, different test images) and removes most of the remaining polyp-AUROC error (\randsplitAU{} against \plainAU{}).
 (3) Calibration is easy to get wrong in practice: validation data reused for model selection under-covered conformal sets (\confCovVal{} against 95\,\%), and a group-aware split of the test set repaired it.
-(4) A random split can mislead through the AUROC (\randsplitAU{} against \plainAU{}) more than through accuracy.
+(4) A random split makes the polyp AUROC look almost perfect (\randsplitAU{} against \plainAU{}), so near-ceiling AUROCs on random splits say little.
 
 \paragraph{Threats to validity and limitations.}
 \emph{Single centre, no patient IDs:} scene groups reduce but cannot exclude patient-level leakage, and nothing here tests transfer to other scopes or hospitals.

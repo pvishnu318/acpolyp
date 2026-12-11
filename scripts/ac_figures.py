@@ -140,7 +140,7 @@ def main() -> None:
             (c.image, "FOV crop + artefact mask"),
             (sal, "salience (centre-surround)"),
             (small, "Chan-Vese region"),
-            (small, "final contour"),
+            (small, "final mask (FOV-clipped)"),
         ]
         for k, (im, t) in enumerate(panels):
             ax[r_i, k].imshow(im, cmap="gray" if k == 2 else None)
@@ -149,6 +149,7 @@ def main() -> None:
             if k == 4:
                 ax[r_i, k].contour(res.mask, [0.5], colors=[fs.ORANGE], linewidths=1.6)
             ax[r_i, k].axis("off")
+            ax[r_i, k].set_anchor("N")  # top-align panels of different aspect so the titles line up
             if r_i == 0:
                 ax[r_i, k].set_title(t, fontsize=8)
         ax[r_i, 0].text(

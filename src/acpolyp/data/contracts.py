@@ -17,7 +17,7 @@ CLASSES = [
 ]
 CLASS_TO_IDX = {c: i for i, c in enumerate(CLASSES)}
 POLYP_IDX = CLASS_TO_IDX["polyps"]
-# Classes that show a polyp or polyp-related procedure: the clinically hard negatives for 'polyps'.
+# Lower-GI (colon) classes; the other three (esophagitis, normal pylorus, normal z-line) are upper-GI.
 COLON_CLASSES = [
     "normal-cecum",
     "polyps",

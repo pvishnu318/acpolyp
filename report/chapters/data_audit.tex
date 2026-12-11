@@ -62,8 +62,8 @@ group or hash overlap. A naive stratified random split with the same sizes would
 of its test images have a twin in the training set at similarity $\ge 0.92$. Near-duplicate leakage is therefore modest, and we report that size honestly.
 
 \section{Distributions and collinearity}
-Mean luma is close to normal (Shapiro--Wilk $p=0.16$), Laplacian variance is right-skewed (skew 1.36) and used on a log scale. The 98 contour-derived
-features are heavily collinear (median VIF \vifMedian{}, \nVifTen{} features with VIF above 10), so regularised linear models and trees are used and
+Mean luma is close to normal (Shapiro--Wilk $p=0.16$), Laplacian variance is right-skewed (skew 1.36) and used on a log scale. The 98 non-constant contour-derived
+features (of 105) are heavily collinear (median VIF \vifMedian{}, \nVifTen{} features with VIF above 10), so regularised linear models and trees are used and
 individual coefficients are never interpreted.
 
 \begin{figure}[h]

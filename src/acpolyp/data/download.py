@@ -58,7 +58,8 @@ def download(name: str) -> Path:
             with urllib.request.urlopen(req, timeout=60) as r, dest.open("ab") as f:
                 shutil.copyfileobj(r, f, 1 << 20)
         except Exception as e:  # server drops long connections; resume
-            print(f"[download] {name}: {e!r}; resuming from {dest.stat().st_size}")
+            done = dest.stat().st_size if dest.exists() else 0
+            print(f"[download] {name}: {e!r}; resuming from {done}")
     raise RuntimeError(f"could not complete download of {name}")
 
 

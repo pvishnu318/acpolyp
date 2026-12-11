@@ -3,7 +3,7 @@
 Model: seed-ensembled ACG-ConvNeXt on the 1,594-frame grouped test split (117 errors). The **36 most confident errors** were inspected
 (`outputs/figures/error_gallery.*` shows the top 12; ranks 13–36 were inspected the same way) and sorted into four categories.
 
-> **Caveat.** The categories are visual judgements by the project author, who is **not a clinician**. They describe what the frames
+> **Caveat.** The categories are visual judgements by the project authors, none of whom is **a clinician**. They describe what the frames
 > look like, not a clinical adjudication. A gastroenterologist should review them before any conclusion about individual cases.
 
 | Category | n / 36 | flagged by confident learning | What the frames show |

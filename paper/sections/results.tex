@@ -31,7 +31,7 @@ A soft-voting ensemble of the five backbones reaches \ensF{}.
 Table~\ref{tab:ablation} and Fig.~\ref{fig:forest} give the ablation on ConvNeXt-T. Plain ConvNeXt-T scores \plainF{}$\pm$\plainFSD{}. The full ACG model scores \acgF{}$\pm$\acgFSD{}
 ($\Delta=$ \acgDelta{}, 95\,\% CI \acgDeltaLo{} to \acgDeltaHi{}, Holm-adjusted $p=$ \acgPHolm{}).
 \textbf{The difference is not statistically supported}, and neither are the shuffled-image control (\shufDelta{}) and the ellipse control (\ellDelta{}): all three overlap.
-Non-contour global features alone give \gfeatDelta{}, the largest and only nominally significant bootstrap difference, which does not survive Holm correction (adjusted $p=$ \gfeatPHolm{}).
+Non-contour global features alone give \gfeatDelta{}, the largest bootstrap difference, and contour features alone \acfeatDelta{}; both are nominally significant (unadjusted intervals exclude zero), but neither survives Holm correction (adjusted $p=$ \gfeatPHolm{} and \acfeatPHolm{}).
 Seed-level paired $t$-tests with $N{=}3$ are fragile (the plain model's seed SD is only \plainFSD{}, which inflates standardised effect sizes) and are therefore reported in the repository but not relied on.
 Generality: ACG on ResNet-50 scores \resacgF{}\,$\pm$\,\resacgFSD{} against \resnetF{} for plain ResNet-50.
 \input{tables/ablation}
@@ -44,7 +44,7 @@ Generality: ACG on ResNet-50 scores \resacgF{}\,$\pm$\,\resacgFSD{} against \res
 
 \subsection{Shortcuts and leakage (RQ3)}
 Despite the strong metadata shortcuts (Section~\ref{sec:data}), a ConvNeXt-T trained on \emph{naive} full frames (no crop, no artefact mask) reaches \naiveF{}\,$\pm$\,\naiveFSD{},
-statistically equal to the canonical \plainF{}: the shortcuts separate upper-GI from colon, which pixels already do, while the remaining errors are within-region pairs where neither shortcut carries information.
+statistically indistinguishable from the canonical \plainF{}: the shortcuts separate upper-GI from colon, which pixels already do, while the remaining errors are within-region pairs where neither shortcut carries information.
 Training and testing on a \emph{random} split with the same sizes gives \randsplitF{}\,$\pm$\,\randsplitFSD{} (different test images, so not paired), consistent with the modest \randLeakPct{} near-duplicate overlap measured in the audit.
 
 \subsection{Calibration and conformal prediction (RQ5)}
@@ -52,7 +52,7 @@ Temperature scaling reduces ECE from \eceRaw{} to \eceCal{}. Validation-calibrat
 because the validation split was reused for early stopping, temperature and threshold and is therefore optimistic. Calibrating on a random half of the test \emph{scene groups} and evaluating on the other half
 (200 repeats) restores coverage: \confCov{}\,$\pm$\,\confCovSD{}, mean set size \confSize{}, \confSingle{} singleton sets (Fig.~\ref{fig:cal}).
 For polyp-vs-rest, at a miss cost five times a false alarm, the 0.5 threshold has expected cost \costHalf{} per image against \costYouden{} for the validation-Youden threshold and \costOpt{} for the validation cost-optimal threshold:
-thresholds tuned on the optimistic validation split did not beat the default.
+both tuned thresholds lower the cost slightly, although they were chosen on the optimistic validation split.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{calibration_roc_pr.pdf}
@@ -79,5 +79,5 @@ Accuracy is \accColonScope{} on colon-scope (720$\times$576) frames and \accUppe
 \label{fig:err}
 \end{figure*}
 
-\subsection{Data efficiency, robustness and interpretability (RQ4)}
+\subsection{Data efficiency, robustness and interpretability (RQ4)}\label{sec:rq4}
 \input{sections/results_extra}

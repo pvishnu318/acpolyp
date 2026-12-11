@@ -16,10 +16,11 @@ plain \lrTwoPlain{}\,$\pm$\,\lrTwoPlainSD{}, guided \lrTwoAcg{}\,$\pm$\,\lrTwoAc
 Both variants improve over the default rate and the gap between them is not distinguishable from zero, so the null conclusion holds at the better learning rate as well. A fully fair comparison would tune every variant on validation data, which we did not do.
 
 \paragraph{Robustness.}
-On \robN{} stratified test frames, JPEG compression at quality 50 lowers accuracy from \robPlainClean{} to \robPlainJpegFifty{} for the plain model, but only from \robAcgClean{} to \robAcgJpegFifty{} for the guided model (Fig.~\ref{fig:rob}).
+On \robN{} stratified test frames, JPEG compression at quality 50 lowers accuracy from \robPlainClean{} to \robPlainJpegFifty{} for the plain model, while the guided model goes from \robAcgClean{} to \robAcgJpegFifty{} (Fig.~\ref{fig:rob}).
 At quality 10 the figures are \robPlainJpegTen{} against \robAcgJpegTen{}, and under Gaussian blur with $\sigma=3$\,px \robPlainBlurThree{} against \robAcgBlurThree{}.
-\emph{The controls reproduce this advantage:} shuffled-image contours give \robShufJpegFifty{} and the central ellipse \robEllJpegFifty{} at quality 50, and global features alone give \robGfeatJpegFifty{}.
-Robustness therefore comes from supplying colour and texture statistics computed on the pixels, not from the contour's alignment with the lesion.
+\emph{Under JPEG the controls reproduce this advantage:} at quality 10 shuffled-image contours give \robShufJpegTen{}, the central ellipse \robEllJpegTen{} and global features alone \robGfeatJpegTen{}.
+\emph{Under strong blur only the fixed ellipse comes close} (\robEllBlurThree{}), while shuffled contours (\robShufBlurThree{}) and global features (\robGfeatBlurThree{}) stay near the plain model.
+Robustness to compression therefore comes from colour and texture statistics computed on the pixels, and robustness to blur mostly from pooling over a fixed central region; neither requires the contour to be aligned with the lesion.
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.7\textwidth]{robustness_multiseed.pdf}

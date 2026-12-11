@@ -80,3 +80,17 @@ Close = within 0.01 (or 1 percentage point, or 2 % relative for counts).
 - shuffled-contour control not significant: holds
 - ellipse control not significant: holds
 - contour Dice above central ellipse: holds
+
+## Changes after this reproduction (2026-12-11 audit)
+
+The comparison above is between the original run and the fresh clone, both at `9f6ef84`. The following audit fixes changed a few
+reported numbers afterwards; everything else is untouched.
+
+- **Robustness, shuffled-contour control:** the robustness script took both the mask *and* the features of another image, whereas
+  training uses another image's mask with features recomputed from this image's pixels. Fixed to match training and re-run: the
+  shuffled row moved by at most 0.01 (JPEG 50: 0.926 → 0.922, JPEG 10: 0.835 → 0.837, blur 3 px: 0.845 → 0.855). All other robustness
+  rows are bit-identical. The conclusion is unchanged under JPEG and now stated separately for blur.
+- **Majority-class baseline:** a 1e-9 random jitter on constant scores was removed, so its polyp AUROC is exactly 0.500 (was 0.492).
+- **Standard deviations** of the calibration and conformal summaries now use the sample SD (ddof = 1) like every other table
+  (e.g. coverage SD 1.1 % is unchanged at the shown precision).
+

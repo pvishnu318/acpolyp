@@ -224,7 +224,7 @@ def main() -> None:
         latex_table(
             lb,
             cols,
-            "Held-out test performance (mean$\\pm$SD over seeds; deep models $N{=}3$, classical $N{=}5$). Best per column in bold. ECE after temperature scaling.",
+            "Held-out test performance (mean$\\pm$SD over seeds; deep models $N{=}3$, classical $N{=}5$). Logistic regression, the linear probe and the RBF-SVM are fitted once and reused for every seed, so their SD is 0 by construction; random, prior and heuristic are single runs. Best per column in bold. ECE after temperature scaling.",
             "tab:leaderboard",
         ),
         encoding="utf-8",
@@ -385,7 +385,10 @@ def main() -> None:
                 }
             )
         out["calibration_conformal"] = {
-            k: [float(np.mean([r[k] for r in cal_rows])), float(np.std([r[k] for r in cal_rows]))]
+            k: [
+                float(np.mean([r[k] for r in cal_rows])),
+                float(np.std([r[k] for r in cal_rows], ddof=1)),
+            ]
             for k in cal_rows[0]
         }
 
@@ -403,7 +406,10 @@ def main() -> None:
             q = conformal_threshold(g.probs[s_i][in_cal], g.y[in_cal], 0.05)
             cv_rows.append(conformal_report(conformal_sets(g.probs[s_i][~in_cal], q), g.y[~in_cal]))
         out["conformal_test_split_calibrated"] = {
-            k: [float(np.mean([r[k] for r in cv_rows])), float(np.std([r[k] for r in cv_rows]))]
+            k: [
+                float(np.mean([r[k] for r in cv_rows])),
+                float(np.std([r[k] for r in cv_rows], ddof=1)),
+            ]
             for k in cv_rows[0]
         }
         out["conformal_note"] = (
@@ -776,7 +782,7 @@ def main() -> None:
             )
         ax.set_xlabel("latency per image, batch 1 (ms)")
         ax.set_ylabel("test macro-F1")
-        ax.set_title("Accuracy vs latency (marker area ∝ params)")
+        ax.set_title("Accuracy vs latency (marker area proportional to parameters)")
         fs.save(fig, "pareto")
 
     (RESULTS / "analysis.json").write_text(

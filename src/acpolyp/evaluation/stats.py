@@ -23,7 +23,7 @@ def paired_bootstrap(
     da, db = np.empty(n_boot), np.empty(n_boot)
     for i in range(n_boot):
         idx = rng.integers(0, n, n)
-        # skip degenerate resamples missing a class (cannot happen at n~1600, guarded anyway)
+        # a resample missing a whole class is practically impossible at n~1600 (~200 images per class)
         da[i], db[i] = metric(probs_a[idx], y[idx]), metric(probs_b[idx], y[idx])
     d = da - db
     p = 2 * min((d <= 0).mean(), (d >= 0).mean())

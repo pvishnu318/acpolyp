@@ -27,7 +27,7 @@ model:
   pretrained: true
   drop_path: 0.1
   head_dropout: 0.2
-  ac_mode: none              # none | acg | acg_random | acg_center | acg_oracle
+  ac_mode: none              # none | gfeat | ac_pool | ac_feat | acg  (mask_source: ac | shuffle | ellipse)
 
 train:
   epochs: 10

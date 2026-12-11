@@ -1,4 +1,4 @@
-# Master script: rebuild everything from an empty checkout.  ~9-10 h on an RTX 4060 laptop.
+# Master script: rebuild everything from an empty checkout.  ~7-8 h on an RTX 4060 laptop (measured: ~7 h, docs/REPRODUCTION.md).
 #   powershell -ExecutionPolicy Bypass -File scripts\run_experiments.ps1            # full study
 #   powershell -ExecutionPolicy Bypass -File scripts\run_experiments.ps1 -Quick     # smoke test (2 epochs, 1 seed)
 #   powershell -ExecutionPolicy Bypass -File scripts\run_experiments.ps1 -From 11   # resume at step 11
@@ -49,8 +49,12 @@ Step "13/14 bundle, interpretability, robustness" {
     & $py -I scripts\interpretability.py; if ($LASTEXITCODE -ne 0) { return }
     & $py -I scripts\robustness2.py
 }
-Step "14/14 paper assets + PDFs"          {
+Step "14/14 website data, README, paper assets, slides + PDFs" {
+    & $py -I scripts\export_results.py; if ($LASTEXITCODE -ne 0) { return }
+    & $py -I scripts\update_readme.py; if ($LASTEXITCODE -ne 0) { return }
+    & $py -I scripts\plan_to_tex.py; if ($LASTEXITCODE -ne 0) { return }
     & $py -I scripts\make_paper_assets.py; if ($LASTEXITCODE -ne 0) { return }
+    & $py -I slides\build_deck.py; if ($LASTEXITCODE -ne 0) { return }
     Push-Location paper; pdflatex -interaction=nonstopmode main.tex; bibtex main; pdflatex -interaction=nonstopmode main.tex; pdflatex -interaction=nonstopmode main.tex; Pop-Location
     # "." first: otherwise MiKTeX finds paper\main.tex before report\main.tex and builds the paper as report.pdf
     $env:TEXINPUTS = ".;..\paper;"; $env:BIBINPUTS = ".;..\paper;"

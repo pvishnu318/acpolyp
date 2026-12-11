@@ -15,6 +15,7 @@ import pandas as pd
 import shap
 import timm
 import torch
+from matplotlib.patches import Patch
 from safetensors.torch import load_file
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import f1_score
@@ -122,9 +123,9 @@ def shap_analysis(meta: pd.DataFrame) -> dict:
     )
     ax.set_yticks(range(20)[::-1], [names[i] for i in order], fontsize=7)
     ax.set_xlabel("mean |SHAP| (all classes)")
-    for fam, c in fam_col.items():
-        ax.barh([], [], color=c, label=fam)
-    ax.legend(loc="lower right")
+    ax.legend(
+        handles=[Patch(facecolor=c, label=fam) for fam, c in fam_col.items()], loc="lower right"
+    )
     ax.set_title("TreeSHAP: LightGBM on global + contour features")
     fs.save(fig, "shap_top20")
     fam_imp = {f: float(imp[[family_of(n) == f for n in names]].sum() / imp.sum()) for f in fam_col}

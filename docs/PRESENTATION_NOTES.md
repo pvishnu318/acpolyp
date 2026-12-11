@@ -97,7 +97,7 @@ Say "our result" for numbers and "the dataset documentation" for facts about Kva
 
 ```
 frame -> canonicalise (FOV crop, mask the overlay box) -> 256x256 cache
-      |-> salience channel -> morphological Chan-Vese -> contour mask M ; 136 features (38 global + 98 contour)
+      |-> salience channel -> morphological Chan-Vese -> contour mask M ; 136 features (31 global + 105 contour)
       '-> ConvNeXt-T backbone -> feature map F (C x h x w)
 Pool F three ways using the valid mask V and contour mask M:
    g     = LayerNorm(mean of F over V)            whole field of view
@@ -123,7 +123,7 @@ logits z = Linear(Dropout([g ; f_in ; f_out ; e])) -> softmax -> 8 classes
 3. **Cache** as uint8 arrays (memory-mapped) together with a valid mask.
 4. **Training augmentation, on the GPU:** random-resized crop (area 0.55-1.0), rotation, flips, brightness, contrast and saturation jitter; image, contour mask and valid mask are warped with the **same** grid.
 5. **Evaluation transform:** resize 256 to 224, ImageNet normalisation, multiply by the valid mask. Identical in training, evaluation, CLI and the website, so there is no train/serve mismatch.
-6. **Hand-crafted features:** 136 per image (38 global colour/texture; 98 from the contour: shape, boundary, region). Clipped to the training 1st-99th percentile, then z-scored using **training data only**.
+6. **Hand-crafted features:** 136 per image (31 global colour/texture; 105 from the contour: 25 shape, 8 boundary, 72 region). Clipped to the training 1st-99th percentile, then z-scored using **training data only**.
 7. **Preprocessors saved** (`scaler.json`, config, calibration) in the model bundle.
 
 ## 9. Understanding of the dataset
@@ -132,7 +132,7 @@ logits z = Linear(Dropout([g ; f_in ; f_out ; e])) -> softmax -> 8 classes
 * **Classes:** 3 anatomical landmarks (normal z-line, normal pylorus, normal cecum), 3 pathological findings (esophagitis, polyps, ulcerative colitis), 2 polyp-removal categories (dyed lifted polyps, dyed resection margins).
 * Frames are JPEG, between 720x576 and 1920x1072 pixels, with a black margin and often burned-in overlay text.
 * **Known problems that we found and measured**
-  * One file appears under two classes (contradictory label); 30 more duplicate pairs.
+  * 30 duplicate pairs in total; one of them is a file filed under two classes (contradictory label).
   * **Resolution leaks the label:** a classifier using only image size separates upper-GI from colon at 96.8% (majority class 62.4%).
   * The green **ScopeGuide box** appears in 95% of cecum frames, about 52% of polyp frames and 0% of upper-GI frames.
   * **No patient or video IDs**, so frames of one procedure cannot be linked directly, and near-identical consecutive frames could leak across splits.

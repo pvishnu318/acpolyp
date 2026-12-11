@@ -2,7 +2,7 @@
 \section{Repository architecture}
 \begin{itemize}
 \item \texttt{src/acpolyp/data}: download, ingestion, canonicalisation, curation, dataset and GPU augmentation.
-\item \texttt{src/acpolyp/ac}: salience, two-stage morphological active contour, 136 features, tuning against Kvasir-SEG, extraction.
+\item \texttt{src/acpolyp/ac}: salience, morphological Chan--Vese active contour (optional geodesic stage, switched off by tuning), 136 features, tuning against Kvasir-SEG, extraction.
 \item \texttt{src/acpolyp/models}: ACGNet and ablation modes, backbone factory, frozen-embedding extraction.
 \item \texttt{src/acpolyp/training}: engine (AMP, warm-up/cosine, clipping, early stopping), metrics, calibration, conformal, classical baselines.
 \item \texttt{src/acpolyp/evaluation}: paired statistics, aggregation across seeds, Grad-CAM, figure style.
@@ -26,9 +26,9 @@ time: 100\,\% argmax agreement, mean absolute probability difference $2.5{\times
 
 \section{Reproducibility}
 Every run directory stores its configuration, git commit, command line, environment, per-epoch history, logits and summary. Seeds cover Python, NumPy,
-PyTorch and CUDA; cuDNN is deterministic. \texttt{torch.use\_deterministic\_algorithms} is enabled with \texttt{warn\_only}, so a few CUDA kernels remain
+PyTorch and CUDA; cuDNN is deterministic. \path{torch.use_deterministic_algorithms} is enabled with \texttt{warn\_only}, so a few CUDA kernels remain
 non-deterministic: bit-exact replay is not guaranteed, which is why seed-to-seed spread is reported everywhere. \texttt{requirements.txt} freezes the
-environment and \texttt{scripts/run\_experiments.ps1} rebuilds everything from an empty checkout.
+environment and \path{scripts/run_experiments.ps1} rebuilds everything from an empty checkout.
 
 \section{Web application}
 A FastAPI backend (\texttt{/api/predict}, \texttt{/api/results}, \texttt{/api/health}, \texttt{/api/samples}) serves a dependency-free single-page frontend with a live demo
@@ -38,4 +38,5 @@ prominently that it is a research prototype.
 
 \section{Packaging}
 \texttt{scripts/build\_bundle.py} writes \texttt{outputs/artifacts/acpolyp-v1/}: weights (\texttt{safetensors}), configuration, scaler, calibration
-(temperature, polyp threshold, conformal quantile), a model card and SHA-256 hashes. Selection of the bundled model uses \emph{validation} macro-F1 only.
+(temperature and polyp threshold from validation; conformal quantile calibrated on the test split, because validation was reused for
+model selection and under-covers, see Chapter~\ref{ch:results}), a model card and SHA-256 hashes. Selection of the bundled model uses \emph{validation} macro-F1 only.

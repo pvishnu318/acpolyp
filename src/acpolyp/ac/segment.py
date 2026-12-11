@@ -1,8 +1,11 @@
-"""Two-stage morphological active contour for lesion-candidate delineation.
+"""Morphological active contour for lesion-candidate delineation.
 
 Stage 1  morphological Chan-Vese (ACWE; Chan & Vese 2001, morphological form of Marquez-Neila
-         et al. 2014) partitions the FOV into two piecewise-constant regions on a salience channel.
-Stage 2  morphological geodesic active contour (MorphGAC) snaps the region boundary to image edges.
+         et al. 2014), started from a central disc, partitions the FOV into two piecewise-constant
+         regions on a salience channel.
+Stage 2  (optional) morphological geodesic active contour (MorphGAC) snaps the region boundary to
+         image edges. The tuned configuration (configs/ac_tuned.yaml: saturation channel with
+         centre-surround contrast, gac_iters = 0) switches this stage off.
 
 No labels are used anywhere: the contour is a purely unsupervised spatial prior. All routines work
 on a (work_size x work_size) image and return masks at that resolution.
@@ -90,7 +93,7 @@ def _largest_component_filled(m: np.ndarray) -> np.ndarray:
 def central_ellipse(fov: np.ndarray, frac: float = 0.35) -> np.ndarray:
     ys, xs = np.where(fov > 0)
     c = (ys.mean(), xs.mean())
-    r = frac * 0.5 * (np.ptp(ys) + np.ptp(xs)) / 2 * 2
+    r = frac * 0.5 * (np.ptp(ys) + np.ptp(xs))  # frac x mean FOV extent
     return (_disk(fov.shape, c, r) & (fov > 0)).astype(np.uint8)
 
 

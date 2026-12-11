@@ -13,6 +13,7 @@ import numpy as np
 import torch
 
 from ..config import load_config
+from ..data.contracts import POLYP_IDX
 from ..data.dataset import KvasirData, KvasirSplit, make_loader
 from ..models.acgnet import count_params
 from ..models.factory import build_model
@@ -96,7 +97,7 @@ def run(cfg: dict, tag: str, seed: int, force: bool = False, quiet: bool = False
     # post-processing fitted on validation only (steps 68-69)
     T = fit_temperature(val_logits, val_y)
     pv_cal, pt_cal = temperature_probs(val_logits, T), temperature_probs(test_logits, T)
-    thr = youden_threshold(pv_cal[:, 6], (val_y == 6).astype(int))
+    thr = youden_threshold(pv_cal[:, POLYP_IDX], (val_y == POLYP_IDX).astype(int))
     test_raw, test_cal = full_metrics(softmax(test_logits), test_y), full_metrics(pt_cal, test_y)
     test_cal.update(
         {

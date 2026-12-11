@@ -126,7 +126,7 @@ function table(cols, rows, bestKeys = {}) {
   Object.entries(bestKeys).forEach(([k, dir]) => { const v = rows.map((r) => r[k]?.[0] ?? r[k]).filter((x) => typeof x === "number"); best[k] = dir > 0 ? Math.max(...v) : Math.min(...v); });
   const cell = (r, c) => {
     const v = r[c.key]; let txt;
-    if (Array.isArray(v)) txt = `${fmt(v[0], c.d ?? 3)} ± ${fmt(v[1], c.d ?? 3)}`; else if (typeof v === "number") txt = fmt(v, c.d ?? 3); else txt = esc(v ?? "–");
+    if (Array.isArray(v)) txt = r.n_seeds === 1 ? fmt(v[0], c.d ?? 3) : `${fmt(v[0], c.d ?? 3)} ± ${fmt(v[1], c.d ?? 3)}`; else if (typeof v === "number") txt = fmt(v, c.d ?? 3); else txt = esc(v ?? "–");
     const val = Array.isArray(v) ? v[0] : v;
     return `<td class="${c.key in best && val === best[c.key] ? "best" : ""}">${txt}</td>`;
   };
@@ -149,19 +149,19 @@ function table(cols, rows, bestKeys = {}) {
   if (R.leaderboard) h += `<div class="card"><h3>Test-set leaderboard</h3>${table([
     { key: "name", label: "Model" }, { key: "macro_f1", label: "Macro-F1" }, { key: "acc", label: "Accuracy" }, { key: "mcc", label: "MCC" },
     { key: "polyp_auroc", label: "Polyp AUROC" }, { key: "ece", label: "ECE ↓" }, { key: "params_m", label: "Params (M)", d: 1 }, { key: "latency_ms", label: "ms/img (bs1)", d: 1 }],
-    R.leaderboard, { macro_f1: 1, acc: 1, mcc: 1, polyp_auroc: 1, ece: -1 })}<p class="note">Best value per column in teal. Deep models: mean ± SD over seeds; classical baselines in the lower rows. ECE after temperature scaling.</p></div>`;
-  if (R.ablation) h += `<div class="card">${barChart("Component ablation (ConvNeXt-T) — macro-F1, mean over seeds with 95% paired-bootstrap interval of the difference to the plain baseline shown in the table below", R.ablation.map((a, i) => ({ label: a.label, v: a.macro_f1[0], sd: a.macro_f1[1], color: COL[i % 4] })), "macro-F1 (error bar = SD over seeds)")}` +
+    R.leaderboard, { macro_f1: 1, acc: 1, mcc: 1, polyp_auroc: 1, ece: -1 })}<p class="note">${esc(R.leaderboard_note || "Best value per column in teal. ECE after temperature scaling.")}</p></div>`;
+  if (R.ablation) h += `<div class="card">${barChart("Component ablation (ConvNeXt-T) — macro-F1, mean ± SD over 3 seeds (95% paired-bootstrap intervals of the difference in the table below)", R.ablation.map((a, i) => ({ label: a.label, v: a.macro_f1[0], sd: a.macro_f1[1], color: COL[i % 4] })), "macro-F1 (error bar = SD over seeds)")}` +
     table([{ key: "label", label: "Variant" }, { key: "macro_f1", label: "Macro-F1" }, { key: "delta", label: "Δ vs plain", d: 4 }, { key: "ci", label: "95% CI of Δ" }, { key: "p_adj", label: "p (Holm)" }],
       R.ablation.map((a) => ({ ...a, ci: a.ci ? `[${fmt(a.ci[0], 4)}, ${fmt(a.ci[1], 4)}]` : "–" }))) + `<p class="note">${esc(R.ablation_note || "")}</p></div>`;
   h += `<div class="two">`;
   if (R.confusion) h += `<div class="card">${heatmap("Confusion matrix — " + R.confusion.model, R.confusion.labels, R.confusion.matrix)}</div>`;
-  if (R.roc) h += `<div class="card">${lineChart("Polyp vs rest — ROC", R.roc.curves.map((c) => ({ name: `${c.name} (AUC ${fmt(c.auc, 4)})`, x: c.fpr, y: c.tpr })), "false-positive rate", "sensitivity", { diag: true })}</div>`;
+  if (R.roc) h += `<div class="card">${lineChart("Polyp vs rest — ROC (seed 0)", R.roc.curves.map((c) => ({ name: `${c.name} (AUC ${fmt(c.auc, 4)}; 3-seed mean ${fmt(c.auc_mean ?? c.auc, 4)})`, x: c.fpr, y: c.tpr })), "false-positive rate", "sensitivity", { diag: true })}</div>`;
   h += `</div><div class="two">`;
-  if (R.reliability) h += `<div class="card">${lineChart("Reliability diagram", [{ name: `raw ECE ${fmt(R.reliability.ece_raw, 3)}`, x: R.reliability.raw.conf, y: R.reliability.raw.acc }, { name: `calibrated ECE ${fmt(R.reliability.ece_cal, 3)}`, x: R.reliability.cal.conf, y: R.reliability.cal.acc }], "confidence", "accuracy", { diag: true })}</div>`;
+  if (R.reliability) h += `<div class="card">${lineChart(`Reliability diagram — ${R.reliability.model || ""}`, [{ name: `raw ECE ${fmt(R.reliability.ece_raw, 3)}`, x: R.reliability.raw.conf, y: R.reliability.raw.acc }, { name: `calibrated ECE ${fmt(R.reliability.ece_cal, 3)}`, x: R.reliability.cal.conf, y: R.reliability.cal.acc }], "confidence", "accuracy", { diag: true })}</div>`;
   if (R.risk_coverage) h += `<div class="card">${lineChart("Selective classification", R.risk_coverage.curves.map((c) => ({ name: c.name, x: c.coverage, y: c.risk.map((r) => Math.min(1, r * R.risk_coverage.scale)) })), "coverage (fraction answered)", `error ×${R.risk_coverage.scale}`)}</div>`;
   h += `</div>`;
   if (R.ac) h += `<div class="card"><h3>How good are the contours?</h3><div class="kv">${R.ac.map((k) => `<div><b>${esc(k.value)}</b><span class="muted">${esc(k.label)}</span></div>`).join("")}</div><p class="note">${esc(R.ac_note || "")}</p></div>`;
   $("#resultsBody").innerHTML = h;
   if (R.audit) $("#auditBody").innerHTML = `<div class="kv">${R.audit.items.map((k) => `<div><b>${esc(k.value)}</b><span class="muted">${esc(k.title)}</span><p class="note">${esc(k.detail || "")}</p></div>`).join("")}</div>` +
-    (R.audit.shortcut ? `<div class="card">${barChart("How well can the label be guessed from artefacts alone? (macro-F1)", R.audit.shortcut.map((s, i) => ({ label: s.name, v: s.f1, lo: s.lo ?? s.f1, hi: s.hi ?? s.f1, color: COL[i % 4] })), "macro-F1 on held-out test split")}<p class="note">${esc(R.audit.shortcut_note || "")}</p></div>` : "");
+    (R.audit.shortcut ? `<div class="card">${barChart("Can the organ (upper-GI vs colon) be guessed from artefacts alone? (accuracy)", R.audit.shortcut.map((s, i) => { const v = s.acc ?? s.f1; return { label: s.name, v, lo: v, hi: v, color: COL[i % 4] }; }), "upper-GI vs colon accuracy on the held-out test split")}<p class="note">${esc(R.audit.shortcut_note || "")}</p></div>` : "");
 })();

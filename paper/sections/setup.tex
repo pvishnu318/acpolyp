@@ -11,7 +11,7 @@ and the guided ACGNet variants on ConvNeXt-T and ResNet-50.
 
 \paragraph{Protocol.} Deep models: $N{=}3$ seeds (initialisation of new layers, data order, augmentation); classical models: $N{=}5$.
 We report mean $\pm$ SD. Differences between variants use (i) a paired bootstrap over test images with 2{,}000 resamples
-of the seed-averaged macro-F1, (ii) exact McNemar and DeLong~\cite{delong1988,sun2014fastdelong} tests on seed-ensembled predictions,
+of the seed-averaged macro-F1, (ii) exact McNemar~\cite{mcnemar1947} and DeLong~\cite{delong1988,sun2014fastdelong} tests on seed-ensembled predictions,
 (iii) a seed-level paired $t$-test, and Holm--Bonferroni correction~\cite{holm1979} across the ablation family.
 With three seeds a Wilcoxon signed-rank test cannot fall below $p=0.25$ (two-sided), so we do not rely on it.
 
@@ -20,5 +20,5 @@ latency (batch 1, after warm-up, with CUDA synchronisation), peak VRAM.
 
 \paragraph{Implementation and hardware.} PyTorch, \texttt{timm~1.0.30}, scikit-image, LightGBM, Optuna; a single laptop
 RTX~4060 (8\,GB) and i7-13650HX. Every run directory stores its configuration, git hash, command, environment, metrics and logits.
-The package contains 38 automated tests covering hand-computed metric cases, DeLong against scikit-learn, gradient flow, single-batch overfitting,
+The package contains 48 automated tests covering hand-computed metric cases, augmentation alignment of image and masks, DeLong against scikit-learn, gradient flow, single-batch overfitting,
 batch-order invariance and the leakage-free split logic.
